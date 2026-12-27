@@ -1,39 +1,41 @@
+[日本語 README](README.ja.md)
+
 # weighing-matrix-196
 
-**196次（$m=49$）の全197重みを決定し、180次（$m=45$）の新規19重みについても秤量行列を構成しました。** Lean 4.36.0 と Mathlib v4.36.0 で、以下の216件すべての存在を証明しています。一般次数の Geramita–Seberry 予想は未解決です。
+**We determined all 197 possible weights for order 196 ($m=49$) and constructed weighing matrices for 19 new weights at order 180 ($m=45$).** We proved existence in all 216 cases below using Lean 4.36.0 and Mathlib v4.36.0. The Geramita–Seberry conjecture for general orders remains open.
 
-| 次数 | 証明した重み | 証明書 | 自己相関の検査数 |
+| Order | Weights for which existence was proved | Certificates | Autocorrelation checks |
 |---|---|---:|---:|
-| 196 | 0 から 196 までの整数すべて | 197 | 9,653 |
+| 196 | Every integer from 0 to 196 | 197 | 9,653 |
 | 180 | 91, 94, 98, 106, 107, 110, 113, 115, 121, 126, 130, 131, 137, 146, 149, 154, 157, 162, 170 | 19 | 855 |
-| 合計 | | 216 | 10,508 |
+| Total | | 216 | 10,508 |
 
-## 証明の入口
+## Proof entry points
 
-[Challenge.lean](Challenge.lean) に問題の定義と比較対象を、[Solution.lean](Solution.lean) に両方の結論を収めました。名前空間はすべて `WeighingMatrix` です。
+[Challenge.lean](Challenge.lean) contains the problem definition and the target statements for comparison. [Solution.lean](Solution.lean) contains both conclusions. All declarations are in the `WeighingMatrix` namespace.
 
-| 定理 | 内容 |
+| Theorem | Statement |
 |---|---|
-| `weighing_matrix_196` | 任意の自然数 $k\le 196$ について $W(196,k)$ が存在 |
-| `weighing_matrix_180` | 任意の $k\in\mathtt{weights180}$ について $W(180,k)$ が存在 |
+| `weighing_matrix_196` | A $W(196,k)$ exists for every natural number $k\le 196$ |
+| `weighing_matrix_180` | A $W(180,k)$ exists for every $k\in\mathtt{weights180}$ |
 | `solution` | `Target196 ∧ Target180` |
-| `W196_000` から `W196_196`、および `W180_091` など | 各重みに対する個別の存在定理 |
+| `W196_000` through `W196_196`, as well as `W180_091` and others | Individual existence theorems for each weight |
 
-比較元は [google-deepmind/formal-conjectures の固定ファイル](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/WeighingMatrix.lean) です。コミットは `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63`、ファイルの Git blob は `73e18cc3d68d8c0c92bc69c23cdc7f29ee0ca92e` です。上流の `IsWeighingMatrix` の定義をそのまま使い、整数行列の成分条件と $W W^{\mathsf T} = k I$ の両方を満たします。
+The reference for comparison is [the pinned file in google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/WeighingMatrix.lean). The commit is `d3dbc6f0a6e87ee69238d653b045db30ca5a6c63` and the file's Git blob is `73e18cc3d68d8c0c92bc69c23cdc7f29ee0ca92e`. We use the upstream definition of `IsWeighingMatrix` unchanged. The integer matrices satisfy both the entry condition and $W W^{\mathsf T} = k I$.
 
-上流の `weighing_matrix_conjecture` では $1\le m$ と $w\le 4m$ を仮定します。ここでは $m$ を 49 または 45 に固定しています。前者では $w\le196$、後者では指定リストへの所属が重みの条件です。上流の一般命題を仮定する箇所はありません。独立プロジェクトのため、同名の定義を含む上流ファイルとの同時インポートは避けてください。
+The upstream `weighing_matrix_conjecture` assumes $1\le m$ and $w\le 4m$. Here we fix $m$ at 49 or 45. In the first case we require $w\le196$. In the second, the weight must belong to the specified list. No part of the proof assumes the general upstream statement. This is a standalone project. Avoid importing it together with the upstream file, which contains definitions with the same names.
 
-## 構成と検算
+## Construction and verification
 
-1. [GS.lean](Weighing/GS.lean) の `goethalsSeidel` は任意の有限可換群を扱います。$F_f(x,z)=f(z-x)$ とし、$R$ を列番号の反転 $R(z)=-z$ とします。実装では `p` が $F_f$、`q` が $F_fR$、`r` が $F_f^{\mathsf T}R$ です。ブロック間の内積は、添字の全単射で交差項を相殺し、対角ブロックを自己相関和に帰着させます。行・列に同じ全単射を使って `Fin n` に移します。
-2. [Pop.lean](Weighing/Pop.lean) の `pop_spec` は、6段階のマスク加算が下位64ビットの総和に等しいことを証明します。[Dot.lean](Weighing/Dot.lean) では正負2枚のビットマスクの差を復号値とし、4つの共通部分のビット数から符号付き内積を求めます。両方のビットが立った場合も差は0です。対象の $m$ ビットより上は切り落とします。
-3. [Shift.lean](Weighing/Shift.lean) は、各座標の巡回移動を組み合わせた置換が任意の入力マスクに対して $x+t$ のビットを読むことを証明します。各文字列の左端をビット0とし、$\mathbb F_7^2$ では $7i+j$、$\mathbb F_3^2\times\mathbb Z/5\mathbb Z$ では $15i+5j+h$ を使います。加法群の各座標には剰余加算を持つ `Fin` を使います。
-4. [Checker.lean](Weighing/Checker.lean) の `check_sound` は、全シフトでの検査から、4関数の自己相関和が零シフトで $k$、他で0になることを導きます。`of_checked` がこれを一般定理に渡します。証明書ごとの計算量は49または45シフト分です。具体的な行列積を展開しません。
-5. [Order180.lean](Weighing/Order180.lean) と196次の8ファイルは、各行をリテラルのマスクとして持ち、各検査を `decide +kernel` で証明します。196次では8区間の連結が `List.range 197` と厳密に等しいことも Lean で検証します。
+1. `goethalsSeidel` in [GS.lean](Weighing/GS.lean) works over any finite abelian group. Let $F_f(x,z)=f(z-x)$ and let $R$ reverse the column indices by $R(z)=-z$. In the implementation, `p` denotes $F_f$, `q` denotes $F_fR$, and `r` denotes $F_f^{\mathsf T}R$. In the inner products between blocks, bijections on the indices cancel the cross terms and reduce the diagonal blocks to sums of autocorrelations. We reindex the rows and columns by `Fin n` using the same bijection for both.
+2. `pop_spec` in [Pop.lean](Weighing/Pop.lean) proves that 6 stages of masked addition give the sum of the low 64 bits. [Dot.lean](Weighing/Dot.lean) decodes each value as the difference between the corresponding bits of 2 masks, one positive and one negative. It computes the signed inner product from the bit counts of 4 intersections. The difference is 0 even when both bits are set. Bits above the relevant $m$ bits are discarded.
+3. [Shift.lean](Weighing/Shift.lean) proves that for any input mask, the permutation obtained by combining cyclic shifts in each coordinate reads the bit at $x+t$. The leftmost bit of each string is bit 0. The index is $7i+j$ for $\mathbb F_7^2$ and $15i+5j+h$ for $\mathbb F_3^2\times\mathbb Z/5\mathbb Z$. Each coordinate of the additive group uses `Fin` with modular addition.
+4. `check_sound` in [Checker.lean](Weighing/Checker.lean) derives from the checks at all shifts that the sum of the autocorrelations of the 4 functions is $k$ at the zero shift and 0 elsewhere. `of_checked` passes this result to the general theorem. Each certificate requires computations for 49 or 45 shifts. The proof never expands the concrete matrix product.
+5. [Order180.lean](Weighing/Order180.lean) and the 8 files for order 196 store each row as literal masks and prove each check with `decide +kernel`. For order 196, Lean also verifies that concatenating the 8 intervals gives exactly `List.range 197`.
 
-## 再現方法
+## Reproducing the results
 
-Lean のツールチェーン管理には elan を使用できます。Python は3.10以降の標準ライブラリだけを使います。展開したプロジェクトのルートで実行します。
+You can use elan to manage the Lean toolchain. The Python scripts use only the standard library of Python 3.10 or later. Run the following commands from the root of the extracted project.
 
 ```sh
 lake exe cache get
@@ -41,25 +43,25 @@ lake build
 python3 scripts/audit.py
 ```
 
-メモリ使用量を抑えたい場合は、実行前に `export LEAN_NUM_THREADS=2` を設定できます。ビルド対象は `Solution` とその全依存モジュールです。Lean の証明は同梱済みで、ビルドに Python は不要です。
+To reduce memory use, you can set `export LEAN_NUM_THREADS=2` before running the commands. The build covers `Solution` and all its dependencies. All Lean proofs are included, so the build requires no Python.
 
-- [weighing_cert.txt](weighing_cert.txt) は添付の216行をバイト単位で保存したものです。元のファイル名のハイフンを、指定されたアンダースコアに変更しました。
-- `python3 scripts/certificates.py` は、直積群の座標を列挙して整数の自己相関を独立に再計算し、Lean の9ファイルを再生成した場合とバイト単位で比較します。`--write` を付けると該当ソースを再生成します。
-- [scripts/audit.py](scripts/audit.py) は、証明書、上流定義のハッシュ、禁止語、バージョン、ビルド診断、両結論の型、241宣言の `#print axioms`、16モジュールの `leanchecker` を検査します。1件でも異常があれば失敗します。各モジュールの公開・サーバー・非公開オブジェクトの存在も確認します。
-- [audit_log.txt](audit_log.txt) は初回ビルド後に実行した全監査の記録です。[clean_build_log.txt](clean_build_log.txt) には、空のビルド先で再実行したビルドと公理監査を別途記録しました。2回のビルドで生成した全48点のオブジェクトはバイト単位で一致しています。各モジュールを個別に、そのインポート直後の環境に対して再検証しています。依存パッケージの全宣言を一から再検証するモードは使用していません。
-- [source_check.txt](source_check.txt) はローカル依存ソースと固定リビジョンの公開アーカイブの照合記録です。検証環境では Lake のローカルパッケージ指定で照合済みの依存先と既存の Mathlib キャッシュを利用しました。ZIP にはローカルパスやビルド成果物を含めず、通常の Git 依存を固定したマニフェストを同梱しています。
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) は同じ監査を実行するための設定です。リモート上の実行や投稿は行っていません。
+- [weighing_cert.txt](weighing_cert.txt) preserves the 216 supplied lines byte for byte. The hyphen in the original filename was changed to an underscore as requested.
+- `python3 scripts/certificates.py` enumerates the coordinates of the direct product groups, independently recomputes the integer autocorrelations, and compares the 9 Lean files byte for byte with the output of regeneration. Adding `--write` regenerates those source files.
+- [scripts/audit.py](scripts/audit.py) checks the certificates, the hash of the upstream definition, forbidden tokens, versions, build diagnostics, the types of both conclusions, `#print axioms` for 241 declarations, and `leanchecker` for 16 modules. A single discrepancy causes the audit to fail. It also checks that the public, server, and private object files exist for each module.
+- [audit_log.txt](audit_log.txt) records the full audit after the initial build. [clean_build_log.txt](clean_build_log.txt) separately records a rebuild in an empty output directory and the accompanying axiom audit. All 48 object files were byte-for-byte identical across the 2 builds. Each module was rechecked individually against the environment immediately after its imports. We did not use the mode that rechecks every declaration in the dependencies from scratch.
+- [source_check.txt](source_check.txt) records the comparison of the local dependency sources with the public archives at the pinned revisions. The verification environment used Lake's local package settings to access the verified dependencies and an existing Mathlib cache. The ZIP archive omits local paths and build artifacts and includes a manifest pinning the standard Git dependencies.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) is configured to run the same audit. No remote runs or submissions were made.
 
-公理監査で許容する依存は `propext`、`Classical.choice`、`Quot.sound` のみです。主定理と216件の個別定理はこの3つに依存し、追加公理はありません。補題にはその一部だけに依存するものがあります。
+The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`. The main theorems and all 216 individual theorems depend on these 3 axioms alone. Some lemmas depend on only a subset of them.
 
-検査が誤った入力を棄却することも確認しました。作業用コピーで $W(180,91)$ と $W(196,0)$ のそれぞれについて、最初の正マスクの最下位ビットだけを反転すると、いずれも Lean の検査が失敗しました。同梱の証明書は元データと一致します。
+We also verified that the checker rejects incorrect inputs. In a working copy, we flipped only the least significant bit of the first positive mask for each of $W(180,91)$ and $W(196,0)$. The Lean check failed in both cases. The included certificates match the original data.
 
-## 「新規」の比較基準
+## What “new” means here
 
-Michaël Perreault, [All Weighing Matrices of Order at Most 160 via Cyclotomic-Coset Pair Matching, Table 3](https://library.arithmoi.org/library/explorations/weighing-matrices-160/read/9/)（[公開データとコード](https://github.com/mik-tf/weighing-matrices-160)、[DOI](https://doi.org/10.5281/zenodo.25106032)）を比較基準にしています。同表のルールと公開記録を照合すると、196次では未解決欄の17重みすべてを、180次では同欄の76重みのうち指定の19重みを今回の証明書がカバーします。180次の残り57件は、この表と本証明書を比較した際の差分です。
+Our reference is Michaël Perreault, [All Weighing Matrices of Order at Most 160 via Cyclotomic-Coset Pair Matching, Table 3](https://library.arithmoi.org/library/explorations/weighing-matrices-160/read/9/) ([public data and code](https://github.com/mik-tf/weighing-matrices-160), [DOI](https://doi.org/10.5281/zenodo.25106032)). Applying the rules of that table to the public records, our certificates cover all 17 weights listed as open at order 196 and the specified 19 of the 76 weights listed as open at order 180. The remaining 57 cases at order 180 are the difference between that table and these certificates.
 
-この比較は公開表に対する進展を示します。全世界での発見の先後や、最新文献における未解決件数は判定していません。Lean で証明した存在命題は、公開表やその既知結果に依存しません。
+This comparison measures progress relative to the published table. We have not assessed priority of discovery worldwide or the number of cases still open in the latest literature. The existence theorems proved in Lean are independent of the published table and the known results it lists.
 
-## ライセンス
+## License
 
-[Apache License 2.0](LICENSE)。上流の定義の著作権表示と変更箇所は [Challenge.lean](Challenge.lean) に記載しています。証明書は依頼時に提供されたデータです。Lean 実装・検証コードの作成には AI を使用しました。
+[Apache License 2.0](LICENSE). [Challenge.lean](Challenge.lean) records the copyright notice for the upstream definition and identifies the changes. The certificate data were supplied with the original request. AI was used to write the Lean implementation and verification code.
