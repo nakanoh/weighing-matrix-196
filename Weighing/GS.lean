@@ -1,6 +1,6 @@
 module
 
-public import Challenge
+public import Weighing.Definitions
 public import Mathlib.Algebra.Group.Units.Equiv
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.EquivFin
