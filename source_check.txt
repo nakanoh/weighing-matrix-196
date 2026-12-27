@@ -1,0 +1,44 @@
+Source checks performed for this delivery, 2026-12-27 JST
+
+The local Lake package paths used during the clean project build pointed to
+unpacked sources. For each package we read the commit from lake-manifest.json,
+checked the codeload tarball's pax comment against that commit and compared
+every regular file in the archive byte for byte with the corresponding local
+source. Counts exclude directories, symlinks and local build products.
+PASS Cli 50810f72af7618bee62fe9800dc26e806c188703 12 files
+PASS LeanSearchClient 4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9 15 files
+PASS Qq ff055a2fcc835935e0ae607339b455a5f5896b4b 35 files
+PASS aesop 66ff77cf0c4c898799e4b94d14db55f7a02d0c5a 258 files
+PASS batteries b4b25a3886a16daacaf6615c2eea7170a6e8f458 290 files
+PASS importGraph 8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0 126 files
+PASS mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 9498 files
+PASS plausible 054b228ce0ac61d767c6e71ba73a24728f191b72 35 files
+PASS proofwidgets 2f0f3520daeac2d9310ff25b7a877a0e5cdaa203 114 files
+
+Upstream definition
+google-deepmind/formal-conjectures d3dbc6f0a6e87ee69238d653b045db30ca5a6c63
+FormalConjectures/Wikipedia/WeighingMatrix.lean
+Git blob 73e18cc3d68d8c0c92bc69c23cdc7f29ee0ca92e
+SHA-256 of source file c76532464e84a981af4ee3d008997c9c349ed44de2aa3335b12f2236d515287a
+SHA-256 of definition (no trailing LF) 18f265e04324b3e951fe058004915d38944f04c1fab450b72698d9a046cb0921
+PASS exact definition match in Challenge.lean
+
+Historical comparison only. These external files are not proof inputs.
+mik-tf/weighing-matrices-160, Git blob IDs
+code/frontier_table.py 0357280d1f721053be6d8f6f92e1f25b7645e5b3
+data/gs-witnesses-frontier-164-196.txt db7ee85f1aa27bb8f483c86972ff05c70d571ec9
+At 196, 104 classical + 76 other data records. The 17 gaps covered are
+128 136 141 152 155 159 160 172 173 175 176 177 179 182 183 192 193
+At 180, 97 classical + 8 other data records. Of 76 gaps, 19 covered here
+91 94 98 106 107 110 113 115 121 126 130 131 137 146 149 154 157 162 170
+
+Rebuild comparison
+PASS 48/48 object parts identical between the initial build and a second
+build with an empty local build directory (16 modules, each with .olean,
+.olean.server and .olean.private). Dependencies were reused in both runs.
+
+Negative tests on two temporary source copies
+XOR the pos mask of a with 1, keeping k and all other masks unchanged.
+PASS W180_091: Lean rejected the modified shift condition as false.
+PASS W196_000: Lean rejected the modified shift condition as false.
+No modified proofs are included.

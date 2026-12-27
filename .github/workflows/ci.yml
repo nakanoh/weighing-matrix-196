@@ -1,0 +1,37 @@
+name: Lean verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+      - name: Check certificates, build, inspect dependencies and replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/audit.py 2>&1 | tee audit-ci.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weighing-matrix-audit
+          path: audit-ci.txt
+          if-no-files-found: ignore
