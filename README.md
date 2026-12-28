@@ -12,7 +12,7 @@
 
 ## Proof entry points
 
-[Challenge.lean](Challenge.lean) contains the problem definition and the target statements for comparison. [Solution.lean](Solution.lean) contains both conclusions. All declarations are in the `WeighingMatrix` namespace.
+[Definitions.lean](Weighing/Definitions.lean) contains the shared definitions. [Challenge.lean](Challenge.lean) states the three comparison targets with placeholders. [Solution.lean](Solution.lean) proves the targets independently of Challenge. All declarations are in the `WeighingMatrix` namespace.
 
 | Theorem | Statement |
 |---|---|
@@ -38,19 +38,21 @@ The upstream `weighing_matrix_conjecture` assumes $1\le m$ and $w\le 4m$. Here w
 You can use elan to manage the Lean toolchain. The Python scripts use only the standard library of Python 3.10 or later. Run the following commands from the root of the extracted project.
 
 ```sh
+sha256sum --check SHA256SUMS
 lake exe cache get
-lake build
+lake --wfail build
 python3 scripts/audit.py
+lake comparator
 ```
 
 To reduce memory use, you can set `export LEAN_NUM_THREADS=2` before running the commands. The build covers `Solution` and all its dependencies. All Lean proofs are included, so the build requires no Python.
 
 - [weighing_cert.txt](weighing_cert.txt) preserves the 216 supplied lines byte for byte. The hyphen in the original filename was changed to an underscore as requested.
 - `python3 scripts/certificates.py` enumerates the coordinates of the direct product groups, independently recomputes the integer autocorrelations, and compares the 9 Lean files byte for byte with the output of regeneration. Adding `--write` regenerates those source files.
-- [scripts/audit.py](scripts/audit.py) checks the certificates, the hash of the upstream definition, forbidden tokens, versions, build diagnostics, the types of both conclusions, `#print axioms` for 241 declarations, and `leanchecker` for 16 modules. A single discrepancy causes the audit to fail. It also checks that the public, server, and private object files exist for each module.
+- [scripts/audit.py](scripts/audit.py) checks the certificates, the hash of the upstream definition, forbidden tokens, versions, build diagnostics, the types of both conclusions, `#print axioms` for 241 declarations, and `leanchecker` for all 17 modules, including Challenge. A single discrepancy causes the audit to fail. It also checks that the public, server, and private object files exist for each module.
 - [audit_log.txt](audit_log.txt) records the full audit after the initial build. [clean_build_log.txt](clean_build_log.txt) separately records a rebuild in an empty output directory and the accompanying axiom audit. All 48 object files were byte-for-byte identical across the 2 builds. Each module was rechecked individually against the environment immediately after its imports. We did not use the mode that rechecks every declaration in the dependencies from scratch.
 - [source_check.txt](source_check.txt) records the comparison of the local dependency sources with the public archives at the pinned revisions. The verification environment used Lake's local package settings to access the verified dependencies and an existing Mathlib cache. The ZIP archive omits local paths and build artifacts and includes a manifest pinning the standard Git dependencies.
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) is configured to run the same audit. No remote runs or submissions were made.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) checks tracked files for credentials and temporary files, verifies [SHA256SUMS](SHA256SUMS), runs the audit, and compares the three targets in [comparator.json](comparator.json) using the default Linux sandbox. The comparison requires Bubblewrap (`bwrap`).
 
 The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`. The main theorems and all 216 individual theorems depend on these 3 axioms alone. Some lemmas depend on only a subset of them.
 
@@ -64,4 +66,4 @@ This comparison measures progress relative to the published table. We have not a
 
 ## License
 
-[Apache License 2.0](LICENSE). [Challenge.lean](Challenge.lean) records the copyright notice for the upstream definition and identifies the changes. The certificate data were supplied with the original request. AI was used to write the Lean implementation and verification code.
+[Apache License 2.0](LICENSE). [Definitions.lean](Weighing/Definitions.lean) records the copyright notice for the upstream definition and identifies the changes. The certificate data were supplied with the original request. AI was used to write the Lean implementation and verification code.
