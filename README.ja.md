@@ -10,7 +10,7 @@
 
 ## 証明の入口
 
-[Challenge.lean](Challenge.lean) に問題の定義と比較対象を、[Solution.lean](Solution.lean) に両方の結論を収めました。名前空間はすべて `WeighingMatrix` です。
+[Definitions.lean](Weighing/Definitions.lean) に共通の定義を、[Challenge.lean](Challenge.lean) に比較用の3定理の型を収めました。[Solution.lean](Solution.lean) は Challenge に依存せず3定理を証明します。名前空間はすべて `WeighingMatrix` です。
 
 | 定理 | 内容 |
 |---|---|
@@ -36,19 +36,21 @@
 Lean のツールチェーン管理には elan を使用できます。Python は3.10以降の標準ライブラリだけを使います。展開したプロジェクトのルートで実行します。
 
 ```sh
+sha256sum --check SHA256SUMS
 lake exe cache get
-lake build
+lake --wfail build
 python3 scripts/audit.py
+lake comparator
 ```
 
 メモリ使用量を抑えたい場合は、実行前に `export LEAN_NUM_THREADS=2` を設定できます。ビルド対象は `Solution` とその全依存モジュールです。Lean の証明は同梱済みで、ビルドに Python は不要です。
 
 - [weighing_cert.txt](weighing_cert.txt) は添付の216行をバイト単位で保存したものです。元のファイル名のハイフンを、指定されたアンダースコアに変更しました。
 - `python3 scripts/certificates.py` は、直積群の座標を列挙して整数の自己相関を独立に再計算し、Lean の9ファイルを再生成した場合とバイト単位で比較します。`--write` を付けると該当ソースを再生成します。
-- [scripts/audit.py](scripts/audit.py) は、証明書、上流定義のハッシュ、禁止語、バージョン、ビルド診断、両結論の型、241宣言の `#print axioms`、16モジュールの `leanchecker` を検査します。1件でも異常があれば失敗します。各モジュールの公開・サーバー・非公開オブジェクトの存在も確認します。
+- [scripts/audit.py](scripts/audit.py) は、証明書、上流定義のハッシュ、禁止語、バージョン、ビルド診断、両結論の型、241宣言の `#print axioms`、Challenge を含む全17モジュールの `leanchecker` を検査します。1件でも異常があれば失敗します。各モジュールの公開・サーバー・非公開オブジェクトの存在も確認します。
 - [audit_log.txt](audit_log.txt) は初回ビルド後に実行した全監査の記録です。[clean_build_log.txt](clean_build_log.txt) には、空のビルド先で再実行したビルドと公理監査を別途記録しました。2回のビルドで生成した全48点のオブジェクトはバイト単位で一致しています。各モジュールを個別に、そのインポート直後の環境に対して再検証しています。依存パッケージの全宣言を一から再検証するモードは使用していません。
 - [source_check.txt](source_check.txt) はローカル依存ソースと固定リビジョンの公開アーカイブの照合記録です。検証環境では Lake のローカルパッケージ指定で照合済みの依存先と既存の Mathlib キャッシュを利用しました。ZIP にはローカルパスやビルド成果物を含めず、通常の Git 依存を固定したマニフェストを同梱しています。
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) は同じ監査を実行するための設定です。リモート上の実行や投稿は行っていません。
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) は追跡ファイルへの秘密情報・一時ファイルの混入検査、[SHA256SUMS](SHA256SUMS) の照合、上記監査を行い、標準 Linux サンドボックスで [comparator.json](comparator.json) の3定理を比較します。比較には Bubblewrap（`bwrap`）が必要です。
 
 公理監査で許容する依存は `propext`、`Classical.choice`、`Quot.sound` のみです。主定理と216件の個別定理はこの3つに依存し、追加公理はありません。補題にはその一部だけに依存するものがあります。
 
@@ -62,4 +64,4 @@ Michaël Perreault, [All Weighing Matrices of Order at Most 160 via Cyclotomic-C
 
 ## ライセンス
 
-[Apache License 2.0](LICENSE)。上流の定義の著作権表示と変更箇所は [Challenge.lean](Challenge.lean) に記載しています。証明書は依頼時に提供されたデータです。Lean 実装・検証コードの作成には AI を使用しました。
+[Apache License 2.0](LICENSE)。上流の定義の著作権表示と変更箇所は [Definitions.lean](Weighing/Definitions.lean) に記載しています。証明書は依頼時に提供されたデータです。Lean 実装・検証コードの作成には AI を使用しました。
