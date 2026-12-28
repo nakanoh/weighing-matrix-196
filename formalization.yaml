@@ -1,4 +1,4 @@
-schema_version: "0.4"
+version: "v0.4"
 
 project:
   name: "Weighing matrices for all weights at order 196 and 19 weights at order 180"
