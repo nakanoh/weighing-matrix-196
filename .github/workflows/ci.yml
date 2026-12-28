@@ -9,14 +9,18 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
     env:
       LEAN_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check tracked files for secrets and temporary files
+        run: python3 scripts/check_tree.py
+      - name: Verify SHA256SUMS
+        run: sha256sum --strict --check SHA256SUMS
       - uses: leanprover/lean-action@v1
         with:
           auto-config: "false"
@@ -24,11 +28,19 @@ jobs:
           test: "false"
           lint: "false"
           use-mathlib-cache: "true"
-      - name: Check certificates, build, inspect dependencies and replay
+      - name: Install bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Check certificates, lake --wfail build, audit axioms and replay all modules with leanchecker
         shell: bash
         run: |
           set -euo pipefail
           python3 scripts/audit.py 2>&1 | tee audit-ci.txt
+      - name: Compare all three theorems in the standard Linux sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          bwrap --version
+          lake comparator 2>&1 | tee -a audit-ci.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
