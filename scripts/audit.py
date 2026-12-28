@@ -18,7 +18,7 @@ MATHLIB = 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
 DEFINITION = '18f265e04324b3e951fe058004915d38944f04c1fab450b72698d9a046cb0921'
 CERT = 'd18a6c8b2af5225752f3f06785cd0af6598860796b8b458c703c04fa6139b5ec'
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
-FORBIDDEN = re.compile(r'\b(?:sorry|admit|native_decide|unsafe|axiom)\b')
+FORBIDDEN = re.compile(r'\b(?:sorry|admit|native_decide|unsafe|axiom|implemented_by)\b')
 DIAGNOSTIC = re.compile(r'\b(?:warning|error):|^⚠|^✖', re.M | re.I)
 CORE = ['GS.entries', 'GS.orthogonality', 'goethalsSeidel', 'pop_spec',
         'Mask.ternary', 'Mask.dot_spec', 'shift49_spec', 'shift45_spec',
@@ -56,11 +56,26 @@ def check_sources():
     require(hashlib.sha256(definition.encode()).hexdigest() == DEFINITION,
             'predicate differs from the pinned upstream definition')
     print('Pinned IsWeighingMatrix definition: PASS', DEFINITION)
+    config = json.loads(Path('comparator.json').read_text())
+    require(config == {
+        'challenge_module': 'Challenge', 'solution_module': 'Solution',
+        'theorem_names': ['WeighingMatrix.' + n for n in FINAL],
+        'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
+    }, 'unexpected comparator configuration')
+    require('allowNonModules' not in Path('lakefile.toml').read_text(),
+            'module enforcement must stay enabled')
     sources = sorted(f for f in Path('.').rglob('*.lean') if '.lake' not in f.parts and '.git' not in f.parts)
     for f in sources:
+        require(f.is_file() and not f.is_symlink(), f'not a regular file: {f}')
         src = f.read_text(encoding='utf-8')
+        require(src.startswith('module\n'), f'missing module header: {f}')
+        require(len(src.splitlines()) <= 10000, f'too many lines: {f}')
         if f == Path('Challenge.lean'):
-            src = re.sub(r'^  sorry$', '', src, flags=re.M)
+            require(len(src.splitlines()) <= 1000 and f.stat().st_size <= 100 * 1024,
+                    'Challenge exceeds the submission limits')
+            print(f'Challenge: {len(src.splitlines())} lines, {f.stat().st_size} bytes.')
+            src, count = re.subn(r'^  sorry$', '', src, flags=re.M)
+            require(count == len(FINAL), 'unexpected number of comparison placeholders')
         hits = FORBIDDEN.findall(src)
         require(not hits, f'blocked tokens in {f}: {hits}')
         print(hashlib.sha256(f.read_bytes()).hexdigest(), f)
@@ -111,10 +126,10 @@ def main():
     modules = check_sources()
     version = run('lake','env','lean','--version')
     require('version 4.36.0,' in version, 'unexpected runtime version')
-    run('lake','build')
-    run('lake','build','Challenge')
+    run('lake','--wfail','build')
+    run('lake','--wfail','build','Challenge')
     check_declarations()
-    replay([m for m in modules if m != 'Challenge'])
+    replay(modules)
     print('PASS: all checks completed.')
 
 if __name__ == '__main__':
