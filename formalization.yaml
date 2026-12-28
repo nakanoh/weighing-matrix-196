@@ -1,0 +1,66 @@
+schema_version: "0.4"
+
+project:
+  name: "Weighing matrices for all weights at order 196 and 19 weights at order 180"
+  description: >-
+    Lean 4.36.0 and Mathlib proofs of existence for 216 order and weight pairs.
+    A Goethals–Seidel construction uses four ternary functions whose summed
+    autocorrelations are verified at every shift. The results cover finite
+    instances of the Geramita–Seberry conjecture.
+  license: "Apache-2.0"
+  authors: ["Hirofumi Nakano"]
+  responsible_maintainers: ["Hirofumi Nakano"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B20"]
+
+sources:
+  - title: "Weighing matrices of orders 196 and 180"
+    authors: ["Hirofumi Nakano"]
+    type: "project README"
+    location: "https://github.com/nakanoh/weighing-matrix-196/blob/5018650434902164eebcc653d601fe5e1051628b/README.md"
+    relationship: "formalizes"
+  - title: "Weighing matrix conjecture"
+    authors: ["The Formal Conjectures Authors"]
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/WeighingMatrix.lean"
+    relationship: "background"
+    note: "Weighing.Definitions preserves the IsWeighingMatrix predicate."
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "OpenAI Codex"
+      models: ["GPT-6"]
+
+review:
+  status: "AI-assisted formalization and module migration. No external review claimed."
+
+verification:
+  scope: >-
+    Solution and its proof dependencies establish all 197 weights at order
+    196 and the 19 weights in weights180 at order 180. The three placeholders
+    in Challenge serve only to compare theorem statements. Solution does
+    not import Challenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+declarations:
+  - lean: "WeighingMatrix.weighing_matrix_196"
+    module: "Solution"
+    status: "proved"
+    note: "A weighing matrix of order 196 exists for each integer weight from 0 through 196."
+  - lean: "WeighingMatrix.weighing_matrix_180"
+    module: "Solution"
+    status: "proved"
+    note: "A weighing matrix of order 180 exists for each of the 19 weights in weights180."
+  - lean: "WeighingMatrix.solution"
+    module: "Solution"
+    status: "proved"
+    note: "The conjunction of Target196 and Target180."
+
+acknowledgements: >-
+  The Formal Conjectures Authors supplied the upstream definition. The
+  construction uses the 216 certificates preserved in weighing_cert.txt.
